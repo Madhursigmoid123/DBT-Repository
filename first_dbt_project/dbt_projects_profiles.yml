@@ -8,3 +8,17 @@ first_dbt_project:
       database: DBT_DB
       schema: DEV
       threads: 8
+    qa:
+      type: snowflake
+      role: DBT_QA
+      warehouse: DBT_WH
+      database: DBT_DB_QA
+      schema: QA
+      threads: 8
+    prod:
+      type: snowflake
+      role: DBT_PROD
+      warehouse: DBT_WH
+      database: DBT_DB_PROD
+      schema: PROD
+      threads: 8

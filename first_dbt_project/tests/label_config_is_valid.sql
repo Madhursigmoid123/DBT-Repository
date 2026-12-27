@@ -1,4 +1,4 @@
--- Fails if DBT_DB.DEV.LABEL_CONFIG is not a valid label setup:
+-- Fails if LABEL_CONFIG (source raw.label_config) is not a valid label setup:
 --   - it has no labels
 --   - label_percentage values do not add up to 100
 --   - a priority (the tie rule) is missing or used twice

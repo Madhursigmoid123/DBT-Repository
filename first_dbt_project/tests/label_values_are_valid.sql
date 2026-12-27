@@ -1,5 +1,5 @@
 -- Fails if a household has a label that is not a label_id
--- in DBT_DB.DEV.LABEL_CONFIG.
+-- in LABEL_CONFIG (source raw.label_config).
 select
     hs.household_id,
     hs.label

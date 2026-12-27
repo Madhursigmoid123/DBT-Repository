@@ -1,8 +1,8 @@
 version: 2
 sources:
   - name: raw
-    database: DBT_DB
-    schema: DEV
+    database: "{{ var('raw_database', target.database) }}"
+    schema: "{{ var('raw_schema', target.schema) }}"
     tables:
       - name: raw_households
         description: >

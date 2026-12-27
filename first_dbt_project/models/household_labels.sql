@@ -8,7 +8,7 @@
   Household-level segmentation. ONE model, two behaviours:
   - --full-refresh (or very first run): AD-HOC. Drops the table and randomly
     splits that day's HOUSEHOLDS across the labels in
-    DBT_DB.DEV.LABEL_CONFIG, using their label_percentage values.
+    LABEL_CONFIG (source raw.label_config), using their label_percentage values.
   - normal run: NIGHTLY. Appends ONLY households not already in this table.
     Tonight's new households go to the labels that are below their target,
     so the WHOLE table moves to the LABEL_CONFIG percentages.

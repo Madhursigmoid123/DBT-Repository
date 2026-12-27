@@ -19,6 +19,6 @@ models:
     +materialized: table
 
 vars:
-  # Labels (ids and percentages) live in the table
-  # DBT_DB.DEV.LABEL_CONFIG (source raw.label_config), read by household_labels.
+  # Labels (ids and percentages) live in the LABEL_CONFIG table
+  # (source raw.label_config, in the target's database and schema), read by household_labels.
   run_date: null                             # null = yesterday (IST)
