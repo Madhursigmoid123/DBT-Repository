@@ -1,7 +1,7 @@
-name: first_dbt_project
+name: mma_pricing_core
 version: 1.0.0
 config-version: 2
-profile: first_dbt_project
+profile: mma_pricing_core
 model-paths:
   - models
 analysis-paths:
@@ -15,7 +15,7 @@ macro-paths:
 snapshot-paths:
   - snapshots
 models:
-  first_dbt_project:
+  mma_pricing_core:
     +materialized: table
 
 vars:

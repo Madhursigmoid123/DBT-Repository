@@ -1,4 +1,4 @@
-first_dbt_project:
+mma_pricing_core:
   target: dev
   outputs:
     dev:
