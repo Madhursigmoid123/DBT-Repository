@@ -1,0 +1,39 @@
+version: 2
+sources:
+  - name: raw
+    database: DBT_DB
+    schema: DEV
+    tables:
+      - name: raw_households
+        description: >
+          Daily input files (new_input/<date>/<date>.csv), one row per account with the
+          account's household_id, plus load metadata: file_date, source_file, loaded_at.
+        columns:
+          - name: account_id
+            tests: [not_null]
+          - name: household_id
+            tests:
+              - not_null:
+                  config: {severity: warn}   # accounts without a household cannot be labeled
+          - name: file_date
+            tests: [not_null]
+          - name: loaded_at
+            tests: [not_null]
+      - name: label_config
+        description: >
+          Label setup used by household_labels and the label tests.
+          One row per label; label_percentage values (e.g. 80 = 80%) must add up to 100.
+          Nightly, new households go to the labels below these percentages of the whole table.
+          Set updated_at whenever a row changes.
+        columns:
+          - name: label_id
+            description: Value stored on households (e.g. LABEL_1).
+            tests: [unique, not_null]
+          - name: lable_name
+            description: Display name (e.g. Label 1).
+            tests: [not_null]
+          - name: label_percentage
+            tests: [not_null]
+          - name: priority
+            description: Who gets the odd household when labels are equally short (1 = first).
+            tests: [unique, not_null]

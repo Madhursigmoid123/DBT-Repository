@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: household_labels
+    description: One row per household with its assigned label.
+    columns:
+      - name: household_id
+        tests: [unique, not_null]
+      - name: label
+        tests: [not_null]
+      # allowed label values are checked in tests/label_values_are_valid.sql

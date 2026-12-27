@@ -1,0 +1,10 @@
+first_dbt_project:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: ACCOUNTADMIN
+      warehouse: DBT_WH
+      database: DBT_DB
+      schema: DEV
+      threads: 8

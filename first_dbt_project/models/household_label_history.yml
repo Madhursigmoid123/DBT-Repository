@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: household_label_history
+    description: >
+      Every raw_households row + the household's label at load time + is_active.
+    columns:
+      - name: file_date
+        tests: [not_null]
+      - name: account_id
+        tests: [not_null]
+      - name: household_id
+        tests: [not_null]               # blank-household accounts are filtered out upstream
+      - name: label
+        tests: [not_null]
+      - name: is_active
+        tests: [not_null]

@@ -1,0 +1,9 @@
+# SQLFluff settings for this dbt project (used by the workspace linter).
+[sqlfluff]
+dialect = snowflake
+templater = jinja
+max_line_length = 120
+
+[sqlfluff:indentation]
+# Don't require extra indentation inside {% if %} / {% for %} blocks.
+template_blocks_indent = False
