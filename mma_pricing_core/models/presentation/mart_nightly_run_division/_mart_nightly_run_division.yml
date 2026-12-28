@@ -2,7 +2,11 @@ version: 2
 
 models:
   - name: mart_nightly_run_division
-    description: One row per label per nightly run, totalled from the decision rows.
+    description: >
+      One row per label per nightly run, totalled from the decision rows.
+      Every run is kept: is_active = TRUE for the latest run of each day, FALSE for the runs it replaced.
     columns:
       - name: label
+        tests: [not_null]
+      - name: is_active
         tests: [not_null]

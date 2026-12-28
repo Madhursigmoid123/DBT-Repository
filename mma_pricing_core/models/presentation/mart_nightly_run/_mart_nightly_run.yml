@@ -3,10 +3,16 @@ version: 2
 models:
   - name: mart_nightly_run
     description: >
-      One row per day (a rerun of the same day replaces it), written last; a run counts
-      once its row is here.
+      One row per nightly run, written last; a run counts once its row is here. Every run is
+      kept: is_active = TRUE for the latest run of each day, FALSE for the runs it replaced.
     columns:
       - name: run_id
         tests: [unique, not_null]
       - name: snapshot_date
-        tests: [unique, not_null]               # one result per day
+        tests:
+          - not_null
+          - unique:                             # one active result per day
+              config:
+                where: is_active
+      - name: is_active
+        tests: [not_null]
