@@ -3,9 +3,10 @@ version: 2
 models:
   - name: mart_nightly_run_decision
     description: >
-      One row per account per day (a rerun of the same day replaces it): RUN_ID, the whole input row
+      One row per account per nightly run: RUN_ID, the whole input row
       from fact_household_label_history, then the decision of its label's approved policy.
       DECISION = UNALLOCATED where the label has no active allocation.
+      Every run is kept: is_active = TRUE for the latest run of each day, FALSE for the runs it replaced.
     columns:
       - name: run_id
         tests: [not_null]
@@ -14,3 +15,5 @@ models:
           - not_null
           - accepted_values:
               values: ['CUT', 'RISE', 'AT_TARGET', 'NO_CHANGE', 'UNMATCHED', 'UNALLOCATED']
+      - name: is_active
+        tests: [not_null]

@@ -1,1 +1,1 @@
-select * from nightly_run_decision
+select * from dim_household_labels
