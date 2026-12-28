@@ -3,7 +3,7 @@
 select
     hs.household_id,
     hs.label
-from {{ ref('household_labels') }} as hs
+from {{ ref('dim_household_labels') }} as hs
 where hs.label not in (
     select sc.label_id
     from {{ source('raw', 'label_config') }} as sc

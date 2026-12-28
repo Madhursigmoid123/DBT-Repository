@@ -1,16 +1,18 @@
 {#-
-  NIGHTLY_RUN_DIVISION: one row per label per nightly run (labels with an
-  allocation), totalled from this run's NIGHTLY_RUN_DECISION rows. Kept forever.
+  MART_NIGHTLY_RUN_DIVISION: one row per label per day (labels with an allocation),
+  totalled from this run's MART_NIGHTLY_RUN_DECISION rows. A rerun of the same day first
+  deletes that day's rows (pre_hook), then writes the new ones, so each day has one result.
 -#}
 {{ config(
     materialized         = 'incremental',
     incremental_strategy = 'append',
+    pre_hook             = "{% if is_incremental() %}delete from {{ this }} where snapshot_date = {{ nightly_run_date_sql() }}{% endif %}",
     tags                 = ['nightly']
 ) }}
 
 with d as (
     select *
-    from {{ ref('nightly_run_decision') }}
+    from {{ ref('mart_nightly_run_decision') }}
     where run_id = '{{ invocation_id }}'
       and decision <> 'UNALLOCATED'
 ),

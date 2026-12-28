@@ -1,10 +1,11 @@
 {#-
-  NIGHTLY_RUN: one row per nightly run, kept forever, written last (after the
+  MART_NIGHTLY_RUN: one row per day (a rerun of the same day replaces it), written last (after the
   decision rows and the decision-count test). A run counts once its row is here.
 -#}
 {{ config(
     materialized         = 'incremental',
-    incremental_strategy = 'append',
+    incremental_strategy = 'delete+insert',
+    unique_key           = 'snapshot_date',
     tags                 = ['nightly']
 ) }}
 
@@ -13,7 +14,7 @@
 select
     run_id,
     cast('COMPLETE' as {{ dbt.type_string() }})                                   as status,
-    cast('{{ ref("household_label_history") }}' as {{ dbt.type_string() }})        as source_table,
+    cast('{{ ref("fact_household_label_history") }}' as {{ dbt.type_string() }})        as source_table,
     max(file_date)                                                                as snapshot_date,
     count(*)                                                                      as accounts_in_snapshot,
     count(distinct household_id)                                                  as households_in_snapshot,
@@ -31,6 +32,6 @@ select
     count(*)                                                                      as decision_rows,
     max(run_at)                                                                   as run_at,
     cast('{{ var("nightly_run_by", "dbt nightly") }}' as {{ dbt.type_string() }}) as run_by
-from {{ ref('nightly_run_decision') }}
+from {{ ref('mart_nightly_run_decision') }}
 where run_id = '{{ invocation_id }}'
 group by run_id

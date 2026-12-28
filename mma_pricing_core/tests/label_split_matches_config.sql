@@ -1,6 +1,6 @@
--- Fails if the LATEST load of household_labels did not share its new households
+-- Fails if the LATEST load of dim_household_labels did not share its new households
 -- between the labels that were below their target, within 1 household per label.
--- It repeats the rule in models/household_labels.sql:
+-- It repeats the rule in models/curated/dim_household_labels/dim_household_labels.sql:
 --   target = label_percentage x all households
 --   need   = target - households the label had before the load (never below 0)
 -- Older loads are not checked: they followed the percentages of their own time.
@@ -8,7 +8,7 @@
 -- set updated_at whenever LABEL_CONFIG changes.
 with latest as (
     select max(created_at) as created_at
-    from {{ ref('household_labels') }}
+    from {{ ref('dim_household_labels') }}
 ),
 
 config as (
@@ -24,7 +24,7 @@ households as (
         h.label,
         count(*) as total,
         count_if(h.created_at = l.created_at) as added
-    from {{ ref('household_labels') }} as h
+    from {{ ref('dim_household_labels') }} as h
     cross join latest as l
     group by h.label
 ),

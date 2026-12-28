@@ -1,6 +1,6 @@
 version: 2
 models:
-  - name: household_labels
+  - name: dim_household_labels
     description: One row per household with its assigned label.
     columns:
       - name: household_id

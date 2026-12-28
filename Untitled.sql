@@ -1,0 +1,1 @@
+select * from nightly_run_decision

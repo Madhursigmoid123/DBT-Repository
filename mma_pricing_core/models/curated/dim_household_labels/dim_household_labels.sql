@@ -23,7 +23,7 @@
   While a label is above its target it gets no new households.
   Which household gets which label is random.
   Every account in a household inherits the household's label
-  (see household_label_history).
+  (see fact_household_label_history).
   Accounts with a blank household_id (null or '') are skipped. When a later
   file gives them a household, that household is picked up here (if new) and
   the accounts inherit its label.

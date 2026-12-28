@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_nightly_allocation
+    description: >
+      The nightly allocation's history (SCD Type 2, from nightly_allocation_snapshot):
+      one row per label and approved version; is_active = the row in force now.
+    columns:
+      - name: label
+        tests: [not_null]
+      - name: policy_sql
+        tests: [not_null]
+      - name: is_active
+        description: true for the current row of each label (valid_to is null)

@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: mart_nightly_run
+    description: >
+      One row per day (a rerun of the same day replaces it), written last; a run counts
+      once its row is here.
+    columns:
+      - name: run_id
+        tests: [unique, not_null]
+      - name: snapshot_date
+        tests: [unique, not_null]               # one result per day

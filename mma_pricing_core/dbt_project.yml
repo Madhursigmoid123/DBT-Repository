@@ -4,12 +4,8 @@ config-version: 2
 profile: mma_pricing_core
 model-paths:
   - models
-analysis-paths:
-  - analyses
 test-paths:
   - tests
-seed-paths:
-  - seeds
 macro-paths:
   - macros
 snapshot-paths:
@@ -20,5 +16,5 @@ models:
 
 vars:
   # Labels (ids and percentages) live in the LABEL_CONFIG table
-  # (source raw.label_config, in the target's database and schema), read by household_labels.
+  # (source raw.label_config, in the target's database and schema), read by dim_household_labels.
   run_date: null                             # null = yesterday (IST)

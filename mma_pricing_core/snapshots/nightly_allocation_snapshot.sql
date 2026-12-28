@@ -8,7 +8,7 @@
       closed (dbt_valid_to = now) and a new row opens
     - an unchanged label: nothing happens
     - a label missing from the file: its row is closed (hard_deletes='invalidate')
-  The current rows are the ones with dbt_valid_to null; the view nightly_allocation
+  The current rows are the ones with dbt_valid_to null; the view dim_nightly_allocation
   shows them as is_active = true.
 
   An empty file, a label listed twice or an empty policy_sql stops the run before

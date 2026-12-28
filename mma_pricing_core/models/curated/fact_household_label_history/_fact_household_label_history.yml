@@ -1,6 +1,6 @@
 version: 2
 models:
-  - name: household_label_history
+  - name: fact_household_label_history
     description: >
       Every raw_households row + the household's label at load time + is_active.
     columns:

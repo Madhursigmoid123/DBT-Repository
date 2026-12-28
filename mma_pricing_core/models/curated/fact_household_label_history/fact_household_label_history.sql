@@ -13,7 +13,7 @@
   - Accounts with a blank household_id (null or '') do NOT flow into this table.
     When a later file gives them a household, they flow in with that household's label.
   - Takes ONE day: raw rows whose file_date is var run_date, or yesterday (IST)
-    when no run_date is passed -- the same day household_labels labels.
+    when no run_date is passed -- the same day dim_household_labels labels.
     Of that day, only rows loaded since this table last saw that day (by loaded_at),
     so a re-run adds nothing and a reload of the day is picked up.
   - is_active = TRUE for the latest load of each (file_date, account_id);
@@ -35,7 +35,7 @@
 {% if run_date %}
     {% set file_date_sql = "'" ~ run_date ~ "'::date" %}
 {% else %}
-    {#- no run_date: yesterday (IST), as in household_labels -#}
+    {#- no run_date: yesterday (IST), as in dim_household_labels -#}
     {% set file_date_sql = "dateadd(day, -1, convert_timezone('Asia/Kolkata', current_timestamp())::date)" %}
 {% endif %}
 
@@ -65,7 +65,7 @@ new_rows as (
             order by n.loaded_at desc
         ) = 1 as is_active
     from new_raw n
-    left join {{ ref('household_labels') }} s
+    left join {{ ref('dim_household_labels') }} s
            on s.household_id = trim(n.household_id)
 )
 

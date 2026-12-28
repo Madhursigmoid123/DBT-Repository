@@ -21,7 +21,7 @@ sources:
             tests: [not_null]
       - name: label_config
         description: >
-          Label setup used by household_labels and the label tests.
+          Label setup used by dim_household_labels and the label tests.
           One row per label; label_percentage values (e.g. 80 = 80%) must add up to 100.
           Nightly, new households go to the labels below these percentages of the whole table.
           Set updated_at whenever a row changes.

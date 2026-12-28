@@ -7,7 +7,7 @@
 
 
 {#- The date the nightly run is for: var nightly_run_date (YYYY-MM-DD), else yesterday (IST),
-     the same day household_labels uses. -#}
+     the same day dim_household_labels uses. -#}
 {% macro nightly_run_date_sql() -%}
     {%- set d = var('nightly_run_date', none) -%}
     {%- if d -%}

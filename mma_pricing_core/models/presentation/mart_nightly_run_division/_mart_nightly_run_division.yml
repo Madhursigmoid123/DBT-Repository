@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: mart_nightly_run_division
+    description: One row per label per nightly run, totalled from the decision rows.
+    columns:
+      - name: label
+        tests: [not_null]
