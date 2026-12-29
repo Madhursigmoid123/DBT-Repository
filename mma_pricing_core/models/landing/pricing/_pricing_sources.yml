@@ -2,7 +2,7 @@ version: 2
 sources:
   - name: raw
     database: "{{ var('raw_database', target.database) }}"
-    schema: "{{ var('raw_schema', target.schema) }}"
+    schema: "{{ var('raw_schema', 'LANDING') }}"
     tables:
       - name: raw_households
         description: >
@@ -23,7 +23,7 @@ sources:
         description: >
           Label setup used by dim_household_labels and the label tests.
           One row per label; label_percentage values (e.g. 80 = 80%) must add up to 100.
-          Nightly, new households go to the labels below these percentages of the whole table.
+          Each run splits its new households by these percentages; earlier households keep their label.
           Set updated_at whenever a row changes.
         columns:
           - name: label_id
@@ -35,5 +35,5 @@ sources:
           - name: label_percentage
             tests: [not_null]
           - name: priority
-            description: Who gets the odd household when labels are equally short (1 = first).
+            description: Who gets a leftover household when the decimals are equal (1 = first).
             tests: [unique, not_null]

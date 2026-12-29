@@ -2,7 +2,7 @@
   Macros for the nightly run (models/nightly). The policy logic is not written
   here: each label's SQL comes from the app (pricing.nightly_allocation.policy_sql,
   compiled from the approved policy tree exactly as the console runs it), through
-  the allocation file and the nightly_allocation_snapshot.
+  the allocation file and the dim_nightly_allocation.
 -#}
 
 
@@ -28,7 +28,7 @@
 {%- endmacro %}
 
 
-{#- Stop the snapshot before it changes anything if the loaded file is unusable. -#}
+{#- Stop the allocation history before it changes anything if the loaded file is unusable. -#}
 {% macro nightly_check_allocation_file() %}
     {%- if nightly_checks_apply() -%}
         {%- set q -%}
@@ -37,7 +37,7 @@
                 count(distinct trim(label)),
                 sum(case when policy_sql is null or trim(policy_sql) = '' then 1 else 0 end),
                 sum(case when label is null or trim(label) = '' then 1 else 0 end)
-            from {{ source('nightly', 'nightly_allocation_file') }}
+            from {{ source('nightly', 'pg_nightly_allocation') }}
         {%- endset -%}
         {%- set r = run_query(q).rows[0] -%}
         {%- if r[0] == 0 -%}
@@ -75,8 +75,8 @@
         {%- set a = run_query("select count(*) from " ~ alloc ~ " where is_active").rows[0][0] -%}
         {%- if a == 0 -%}
             {{ exceptions.raise_compiler_error(
-                "No active nightly allocation: load the allocation file and run the snapshot"
-                ~ " (dbt snapshot -s nightly_allocation_snapshot) first. Nothing was written.") }}
+                "No active nightly allocation: load the allocation file and run its history"
+                ~ " (dbt run -s dim_nightly_allocation) first. Nothing was written.") }}
         {%- endif -%}
     {%- endif -%}
 {% endmacro %}

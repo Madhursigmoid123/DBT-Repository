@@ -10,11 +10,21 @@ macro-paths:
   - macros
 snapshot-paths:
   - snapshots
+# Each layer has its own schema (see macros/generate_schema_name.sql). The landing tables are
+# sources: their schema is set in models/landing/pricing/*.yml.
 models:
   mma_pricing_core:
     +materialized: table
+    curated:
+      +schema: CURATED
+    presentation:
+      +schema: PRESENTATION
+
+snapshots:
+  mma_pricing_core:
+    +schema: CURATED
 
 vars:
   # Labels (ids and percentages) live in the LABEL_CONFIG table
-  # (source raw.label_config, in the target's database and schema), read by dim_household_labels.
+  # (source raw.label_config, in the target's database, schema LANDING), read by dim_household_labels.
   run_date: null                             # null = yesterday (IST)

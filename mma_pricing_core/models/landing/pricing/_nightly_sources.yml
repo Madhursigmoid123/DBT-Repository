@@ -7,10 +7,10 @@ sources:
       (one row per label), loaded by hand now, later by S3 + Snowpipe. Replace its
       contents with each new file (TRUNCATE, then load); never append.
     database: "{{ var('nightly_file_database', target.database) }}"
-    schema: "{{ var('nightly_file_schema', target.schema) }}"
+    schema: "{{ var('nightly_file_schema', 'LANDING') }}"
     tables:
-      - name: nightly_allocation_file
-        identifier: "{{ var('nightly_file_table', 'NIGHTLY_ALLOCATION_FILE') }}"
+      - name: pg_nightly_allocation
+        identifier: "{{ var('nightly_file_table', 'PG_NIGHTLY_ALLOCATION') }}"
         columns:
           - name: label
             description: the label value in the data (e.g. CHAMPION)
