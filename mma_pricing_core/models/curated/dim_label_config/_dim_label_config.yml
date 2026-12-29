@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: dim_label_config
+    description: >
+      SCD Type 2 history of LABEL_CONFIG: one row per label and version.
+      is_active = TRUE for the percentages in force now, FALSE for earlier versions and
+      for deleted labels. A new version is created when lable_name, label_percentage or
+      priority changes. approved_by and approved_at say who approved the version, and when.
+    columns:
+      - name: label_id
+        tests:
+          - not_null
+          - unique:                             # one active version per label
+              config:
+                where: is_active
+      - name: label_percentage
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: is_active
+        tests: [not_null]

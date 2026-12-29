@@ -37,3 +37,7 @@ sources:
           - name: priority
             description: Who gets a leftover household when the decimals are equal (1 = first).
             tests: [unique, not_null]
+          - name: approved_by
+            description: Email of the person who approved the values. Empty for the starting values.
+          - name: approved_at
+            description: When they were approved.

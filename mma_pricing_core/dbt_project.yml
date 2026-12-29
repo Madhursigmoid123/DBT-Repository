@@ -20,10 +20,6 @@ models:
     presentation:
       +schema: PRESENTATION
 
-snapshots:
-  mma_pricing_core:
-    +schema: CURATED
-
 vars:
   # Labels (ids and percentages) live in the LABEL_CONFIG table
   # (source raw.label_config, in the target's database, schema LANDING), read by dim_household_labels.
