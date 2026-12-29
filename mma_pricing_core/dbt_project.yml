@@ -19,6 +19,6 @@ models:
       +schema: PRESENTATION
 
 vars:
-  # Labels (ids and percentages) live in the LABEL_CONFIG table
-  # (source raw.label_config, in the target's database, schema LANDING), read by dim_household_labels.
+  # Labels (ids and percentages) live in the PG_LABEL_CONFIG table
+  # (source raw.pg_label_config, in the target's database, schema LANDING), read by dim_household_labels.
   run_date: null                             # null = yesterday (IST)

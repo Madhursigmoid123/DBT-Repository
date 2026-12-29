@@ -1,0 +1,1 @@
+select * from landing.pg_nightly_allocation

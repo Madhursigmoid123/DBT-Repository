@@ -19,7 +19,7 @@ sources:
             tests: [not_null]
           - name: loaded_at
             tests: [not_null]
-      - name: label_config
+      - name: pg_label_config
         description: >
           Label setup used by dim_household_labels and the label tests.
           Every upload is kept. Each one is the full list, one row per label, and only the latest

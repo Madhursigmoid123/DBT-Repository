@@ -1,4 +1,4 @@
--- Fails if the latest upload of LABEL_CONFIG (source raw.label_config) is not a valid
+-- Fails if the latest upload of PG_LABEL_CONFIG (source raw.pg_label_config) is not a valid
 -- label setup:
 --   - it has no labels, or a label twice
 --   - label_percentage values do not add up to 100
@@ -8,7 +8,7 @@
 select
     count(*) as labels,
     sum(label_percentage) as total_percentage
-from {{ latest_load(source('raw', 'label_config')) }}
+from {{ latest_load(source('raw', 'pg_label_config')) }}
 having
     count(*) = 0
     or sum(label_percentage) != 100
