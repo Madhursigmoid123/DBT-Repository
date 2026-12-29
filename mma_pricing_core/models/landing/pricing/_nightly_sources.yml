@@ -4,8 +4,8 @@ sources:
   - name: nightly
     description: >
       The nightly allocation file: a full export of the app's pricing.nightly_allocation
-      (one row per label), loaded by hand now, later by S3 + Snowpipe. Replace its
-      contents with each new file (TRUNCATE, then load); never append.
+      (one row per label), loaded by hand now, later by a job. Every upload is kept, and
+      only the latest (newest loaded_at) is used: macros/latest_load.sql.
     database: "{{ var('nightly_file_database', target.database) }}"
     schema: "{{ var('nightly_file_schema', 'LANDING') }}"
     tables:
@@ -25,3 +25,6 @@ sources:
               left for dbt to fill in
           - name: approved_by
           - name: approved_at
+          - name: loaded_at
+            description: when the file was uploaded, filled in by Snowflake; the same for all its rows
+            tests: [not_null]

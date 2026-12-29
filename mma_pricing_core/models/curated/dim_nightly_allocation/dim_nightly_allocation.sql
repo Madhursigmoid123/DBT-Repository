@@ -11,7 +11,7 @@
   SCD Type 2 history of the nightly allocation: one row per label and version + is_active.
   Works like fact_household_label_history: new versions are added, old ones are kept.
 
-  Reads the newest allocation file loaded into PG_NIGHTLY_ALLOCATION (the full
+  Reads the latest upload in PG_NIGHTLY_ALLOCATION (earlier ones stay there; the full
   export of the app's pricing.nightly_allocation, loaded by hand for now, later by
   S3 + Snowpipe) and compares it, by label, with the active rows here:
     - a tracked column changed (tracked_cols below): the old row is switched to
@@ -47,7 +47,7 @@ with file_rows as (
         policy_sql,
         approved_by,
         approved_at
-    from {{ source('nightly', 'pg_nightly_allocation') }}
+    from {{ latest_load(source('nightly', 'pg_nightly_allocation')) }}
 ),
 
 new_rows as (

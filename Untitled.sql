@@ -1,1 +1,0 @@
-drop table dbt_db.curated.dim_label_config;

@@ -8,8 +8,6 @@ test-paths:
   - tests
 macro-paths:
   - macros
-snapshot-paths:
-  - snapshots
 # Each layer has its own schema (see macros/generate_schema_name.sql). The landing tables are
 # sources: their schema is set in models/landing/pricing/*.yml.
 models:

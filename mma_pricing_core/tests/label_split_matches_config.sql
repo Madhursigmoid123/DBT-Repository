@@ -5,8 +5,8 @@
 -- The whole table is not checked: after a percentage change, earlier households keep
 -- their labels, so the overall split differs from LABEL_CONFIG.
 -- Older loads are not checked: they followed the percentages of their own time.
--- A load made before the last LABEL_CONFIG change is not checked either, so
--- set updated_at whenever LABEL_CONFIG changes.
+-- A load made before the latest LABEL_CONFIG upload is not checked either: it followed
+-- the percentages uploaded before that.
 with latest as (
     select max(created_at) as created_at
     from {{ ref('dim_household_labels') }}
@@ -16,8 +16,8 @@ config as (
     select
         label_id,
         label_percentage / 100 as pct,
-        max(updated_at) over () as config_changed_at
-    from {{ source('raw', 'label_config') }}
+        max(loaded_at) over () as config_changed_at
+    from {{ latest_load(source('raw', 'label_config')) }}
 ),
 
 new_households as (

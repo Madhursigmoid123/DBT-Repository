@@ -11,8 +11,8 @@
   SCD Type 2 history of LABEL_CONFIG: which percentages applied when.
   One row per label and version + is_active. Works like dim_nightly_allocation.
 
-  Compares LABEL_CONFIG (the full export of the app's pricing.label_config), by label,
-  with the active rows here:
+  Compares the latest upload of LABEL_CONFIG (the full export of the app's
+  pricing.label_config; earlier uploads stay there), by label, with the active rows here:
     - a tracked column (name, percentage, priority) changed: the old row is switched to
       is_active = FALSE (valid_to = now) and a new row is added with is_active = TRUE
     - an unchanged label: nothing happens, so a re-run adds nothing
@@ -49,7 +49,7 @@ with config_rows as (
         approved_by,
         approved_at,
         updated_at
-    from {{ source('raw', 'label_config') }}
+    from {{ latest_load(source('raw', 'label_config')) }}
 ),
 
 new_rows as (

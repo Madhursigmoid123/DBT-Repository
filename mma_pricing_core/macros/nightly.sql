@@ -37,7 +37,7 @@
                 count(distinct trim(label)),
                 sum(case when policy_sql is null or trim(policy_sql) = '' then 1 else 0 end),
                 sum(case when label is null or trim(label) = '' then 1 else 0 end)
-            from {{ source('nightly', 'pg_nightly_allocation') }}
+            from {{ latest_load(source('nightly', 'pg_nightly_allocation')) }}
         {%- endset -%}
         {%- set r = run_query(q).rows[0] -%}
         {%- if r[0] == 0 -%}
@@ -48,7 +48,7 @@
         {%- if r[1] != r[0] -%}
             {{ exceptions.raise_compiler_error(
                 "The nightly allocation file lists a label more than once (" ~ r[0] ~ " rows, "
-                ~ r[1] ~ " labels). Clear the table and load one file only. Nothing was changed.") }}
+                ~ r[1] ~ " labels). Upload one full export again. Nothing was changed.") }}
         {%- endif -%}
         {%- if (r[2] or 0) > 0 or (r[3] or 0) > 0 -%}
             {{ exceptions.raise_compiler_error(
