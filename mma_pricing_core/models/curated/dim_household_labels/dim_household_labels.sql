@@ -1,26 +1,28 @@
 {{ config(
     materialized         = 'incremental',
     incremental_strategy = 'append',
+    full_refresh         = false,
     tags                 = ['segmentation']
 ) }}
 
 {#-
-  Household-level segmentation. ONE model, two behaviours:
-  - --full-refresh (or very first run): AD-HOC. Drops the table and randomly
-    splits that day's HOUSEHOLDS across the labels in
-    LABEL_CONFIG (source raw.label_config), using their label_percentage values.
-  - normal run: NIGHTLY. Appends ONLY households not already in this table.
-    Tonight's new households go to the labels that are below their target,
-    so the WHOLE table moves to the LABEL_CONFIG percentages.
-    Existing households are never touched.
-  Both behaviours use the same steps:
-    target = label_percentage x (existing + new households)
-    need   = target - households the label already has (never below 0)
-    New households are shared in proportion to need. Whole households only:
-    the leftovers go to the largest remainders, ties to the lowest
-    LABEL_CONFIG.priority. Counts always add up to N.
-  On a full refresh nothing exists yet, so need = the plain percentage split.
-  While a label is above its target it gets no new households.
+  Household-level segmentation, run nightly.
+  - Appends ONLY households not already in this table. Existing households are
+    never touched, so a household keeps its label.
+  - Each run's new households are split by the label_percentage values in LABEL_CONFIG
+    (source raw.label_config), whatever number of households each label already has.
+  - The percentages can be changed at any time and apply from the next run. Only
+    households that arrive after the change follow them, so the overall split moves
+    towards the new percentages gradually.
+  - full_refresh = false: --full-refresh is ignored for this model, so labels
+    cannot be reshuffled by accident.
+  - When the table is new or empty, every household of the day is new, so all of
+    them are split.
+  Steps:
+    share = label_percentage x new households
+    Whole households only: every share is rounded down, then the households left over
+    go one each to the largest decimals, ties to the lowest LABEL_CONFIG.priority.
+    Counts always add up to the number of new households.
   Which household gets which label is random.
   Every account in a household inherits the household's label
   (see fact_household_label_history).
@@ -38,8 +40,6 @@
     {% set file_date_sql = "dateadd(day, -1, convert_timezone('Asia/Kolkata', current_timestamp())::date)" %}
 {% endif %}
 
-{% set load_type = 'NIGHTLY_DELTA' if is_incremental() else 'ADHOC' %}
-
 with day_input as (
     select distinct trim(household_id) as household_id
     from {{ source('raw', 'raw_households') }}
@@ -49,28 +49,18 @@ with day_input as (
         and nullif(trim(household_id), '') is not null
 ),
 
-{% if is_incremental() %}
-
-    -- NIGHTLY: only households that do not exist yet
+    -- only households that do not have a label yet
     households_to_split as (
         select d.household_id
         from day_input as d
+        {% if is_incremental() %}
         where not exists (
             select 1
             from {{ this }} as t
             where t.household_id = d.household_id
         )
+        {% endif %}
     ),
-
-{% else %}
-
-    -- AD-HOC: all of the day's households
-    households_to_split as (
-        select household_id
-        from day_input
-    ),
-
-{% endif %}
 
     -- households in random order, ranked 1..N
     shuffled as (
@@ -80,56 +70,27 @@ with day_input as (
         from households_to_split
     ),
 
-    -- households each label already has
-    existing as (
-        {% if is_incremental() %}
-            select
-                label,
-                count(*) as households
-            from {{ this }}
-            group by label
-        {% else %}
-            select
-                cast(null as varchar) as label,
-                0 as households
-            where false
-        {% endif %}
-    ),
-
     totals as (
-        select
-            (select count(*) from households_to_split) as new_households,
-            (select coalesce(sum(households), 0) from existing) as existing_households
-    ),
-
-    -- how far each label is below its target
-    needs as (
-        select
-            c.label_id,
-            c.priority,
-            t.new_households,
-            greatest(
-                c.label_percentage / 100 * (t.existing_households + t.new_households)
-                - coalesce(e.households, 0),
-                0
-            ) as need
-        from {{ source('raw', 'label_config') }} as c
-        cross join totals as t
-        left join existing as e
-            on c.label_id = e.label
+        select count(*) as new_households
+        from households_to_split
     ),
 
     -- each label's share of the new households, before rounding
     quotas as (
         select
-            label_id,
-            priority,
-            new_households,
-            round(new_households * need / nullif(sum(need) over (), 0), 6) as quota
-        from needs
+            c.label_id,
+            c.priority,
+            t.new_households,
+            round(
+                t.new_households * c.label_percentage
+                / nullif(sum(c.label_percentage) over (), 0),
+                6
+            ) as quota
+        from {{ source('raw', 'label_config') }} as c
+        cross join totals as t
     ),
 
-    -- whole households: round down, then leftovers to the largest remainders
+    -- whole households: round down, then leftovers to the largest decimals
     counts as (
         select
             label_id,
@@ -159,9 +120,9 @@ select  -- noqa: ST06
     s.household_id,
     b.label_id as label,
     current_timestamp() as created_at,
-    '{{ load_type }}' as created_by,
+    'NIGHTLY_DELTA' as created_by,
     current_timestamp() as updated_at,
-    '{{ load_type }}' as updated_by
+    'NIGHTLY_DELTA' as updated_by
 from shuffled as s
 inner join bands as b
     on

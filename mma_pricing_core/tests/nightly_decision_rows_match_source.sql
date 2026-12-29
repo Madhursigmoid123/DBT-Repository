@@ -5,7 +5,7 @@
     run this nightly test, before any nightly table exists. #}
 {% set decisions = ref('mart_nightly_run_decision') -%}
 {% set history = api.Relation.create(
-        database=decisions.database, schema=decisions.schema,
+        database=decisions.database, schema='CURATED',
         identifier='fact_household_label_history') %}
 
 with run_rows as (
