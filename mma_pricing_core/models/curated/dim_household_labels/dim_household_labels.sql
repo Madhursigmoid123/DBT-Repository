@@ -10,7 +10,7 @@
   - Appends ONLY households not already in this table. Existing households are
     never touched, so a household keeps its label.
   - Each run's new households are split by the label_percentage values in LABEL_CONFIG
-    (source raw.label_config), whatever number of households each label already has.
+    (source raw.label_config, its latest upload), whatever number of households each label already has.
   - The percentages can be changed at any time and apply from the next run. Only
     households that arrive after the change follow them, so the overall split moves
     towards the new percentages gradually.
@@ -86,7 +86,7 @@ with day_input as (
                 / nullif(sum(c.label_percentage) over (), 0),
                 6
             ) as quota
-        from {{ source('raw', 'label_config') }} as c
+        from {{ latest_load(source('raw', 'label_config')) }} as c
         cross join totals as t
     ),
 

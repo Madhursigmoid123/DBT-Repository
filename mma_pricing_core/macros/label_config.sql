@@ -3,7 +3,7 @@
 {% macro label_config_check() %}
     {%- if nightly_checks_apply() -%}
         {%- set r = run_query(
-            "select count(*), count(distinct label_id) from " ~ source('raw', 'label_config')
+            "select count(*), count(distinct label_id) from " ~ latest_load(source('raw', 'label_config'))
         ).rows[0] -%}
         {%- if r[0] == 0 -%}
             {{ exceptions.raise_compiler_error(
@@ -12,7 +12,7 @@
         {%- if r[1] != r[0] -%}
             {{ exceptions.raise_compiler_error(
                 "LABEL_CONFIG has a label more than once, or a row without a label (" ~ r[0]
-                ~ " rows, " ~ r[1] ~ " labels). Replace its rows with one full export."
+                ~ " rows, " ~ r[1] ~ " labels) in its latest upload. Upload one full export."
                 ~ " Nothing was changed.") }}
         {%- endif -%}
     {%- endif -%}
