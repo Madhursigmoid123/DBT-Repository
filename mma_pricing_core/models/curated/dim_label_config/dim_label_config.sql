@@ -8,10 +8,10 @@
 ) }}
 
 {#-
-  SCD Type 2 history of LABEL_CONFIG: which percentages applied when.
+  SCD Type 2 history of PG_LABEL_CONFIG: which percentages applied when.
   One row per label and version + is_active. Works like dim_nightly_allocation.
 
-  Compares the latest upload of LABEL_CONFIG (the full export of the app's
+  Compares the latest upload of PG_LABEL_CONFIG (the full export of the app's
   pricing.label_config; earlier uploads stay there), by label, with the active rows here:
     - a tracked column (name, percentage, priority) changed: the old row is switched to
       is_active = FALSE (valid_to = now) and a new row is added with is_active = TRUE
@@ -26,7 +26,7 @@
     so past versions are never overwritten.
   - full_refresh = false: --full-refresh is ignored for this model, protecting history.
 
-  An empty LABEL_CONFIG or a label listed twice stops the run before anything changes
+  An empty PG_LABEL_CONFIG or a label listed twice stops the run before anything changes
   (label_config_check), so a half-loaded table can never close every label.
   tests/label_values_are_valid.sql reads this table too: households keep a deleted
   label, so every label that was ever here is a valid one.
@@ -49,7 +49,7 @@ with config_rows as (
         approved_by,
         approved_at,
         updated_at
-    from {{ latest_load(source('raw', 'label_config')) }}
+    from {{ latest_load(source('raw', 'pg_label_config')) }}
 ),
 
 new_rows as (

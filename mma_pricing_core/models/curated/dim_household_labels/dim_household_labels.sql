@@ -9,8 +9,8 @@
   Household-level segmentation, run nightly.
   - Appends ONLY households not already in this table. Existing households are
     never touched, so a household keeps its label.
-  - Each run's new households are split by the label_percentage values in LABEL_CONFIG
-    (source raw.label_config, its latest upload), whatever number of households each label already has.
+  - Each run's new households are split by the label_percentage values in PG_LABEL_CONFIG
+    (source raw.pg_label_config, its latest upload), whatever number of households each label already has.
   - The percentages can be changed at any time and apply from the next run. Only
     households that arrive after the change follow them, so the overall split moves
     towards the new percentages gradually.
@@ -21,7 +21,7 @@
   Steps:
     share = label_percentage x new households
     Whole households only: every share is rounded down, then the households left over
-    go one each to the largest decimals, ties to the lowest LABEL_CONFIG.priority.
+    go one each to the largest decimals, ties to the lowest PG_LABEL_CONFIG.priority.
     Counts always add up to the number of new households.
   Which household gets which label is random.
   Every account in a household inherits the household's label
@@ -29,7 +29,7 @@
   Accounts with a blank household_id (null or '') are skipped. When a later
   file gives them a household, that household is picked up here (if new) and
   the accounts inherit its label.
-  LABEL_CONFIG itself is checked by tests/label_config_is_valid.sql.
+  PG_LABEL_CONFIG itself is checked by tests/label_config_is_valid.sql.
 -#}
 
 {% set run_date = var('run_date') %}
@@ -86,7 +86,7 @@ with day_input as (
                 / nullif(sum(c.label_percentage) over (), 0),
                 6
             ) as quota
-        from {{ latest_load(source('raw', 'label_config')) }} as c
+        from {{ latest_load(source('raw', 'pg_label_config')) }} as c
         cross join totals as t
     ),
 

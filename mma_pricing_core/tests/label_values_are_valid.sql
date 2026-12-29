@@ -1,5 +1,5 @@
--- Fails if a household has a label that was never in LABEL_CONFIG.
--- It reads the history (dim_label_config, active or not), not LABEL_CONFIG itself:
+-- Fails if a household has a label that was never in PG_LABEL_CONFIG.
+-- It reads the history (dim_label_config, active or not), not PG_LABEL_CONFIG itself:
 -- a deleted label gets no new households, but the ones it has keep it.
 select
     hs.household_id,
