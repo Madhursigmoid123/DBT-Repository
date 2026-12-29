@@ -13,9 +13,10 @@
 
   Compares LABEL_CONFIG (the full export of the app's pricing.label_config), by label,
   with the active rows here:
-    - a tracked column changed (tracked_cols below): the old row is switched to
+    - a tracked column (name, percentage, priority) changed: the old row is switched to
       is_active = FALSE (valid_to = now) and a new row is added with is_active = TRUE
     - an unchanged label: nothing happens, so a re-run adds nothing
+    - label_id is the key. A renamed label_id is a deleted label plus a new one
     - a new label, or a deleted label that is back: a row is added with is_active = TRUE
     - a deleted label: its row is switched to is_active = FALSE. No row is ever deleted
   - is_active = TRUE for the percentages in force now, one row per label.
@@ -32,9 +33,9 @@
 -#}
 
 {#- a change in any of these creates a new version -#}
-{%- set tracked_cols = ['label_percentage', 'priority'] -%}
+{%- set tracked_cols = ['lable_name', 'label_percentage', 'priority'] -%}
 {#- kept with the version, but a change in these alone does not create a new one -#}
-{%- set other_cols = ['lable_name', 'updated_at'] -%}
+{%- set other_cols = ['approved_by', 'approved_at', 'updated_at'] -%}
 {%- set now_utc = "convert_timezone('UTC', current_timestamp())::timestamp_ntz" -%}
 
 {{ label_config_check() }}
@@ -45,6 +46,8 @@ with config_rows as (
         lable_name,
         label_percentage,
         priority,
+        approved_by,
+        approved_at,
         updated_at
     from {{ source('raw', 'label_config') }}
 ),
