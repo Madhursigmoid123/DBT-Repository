@@ -1,10 +1,11 @@
--- Fails if a household has a label that is not a label_id
--- in LABEL_CONFIG (source raw.label_config).
+-- Fails if a household has a label that was never in LABEL_CONFIG.
+-- It reads the history (dim_label_config, active or not), not LABEL_CONFIG itself:
+-- a deleted label gets no new households, but the ones it has keep it.
 select
     hs.household_id,
     hs.label
 from {{ ref('dim_household_labels') }} as hs
 where hs.label not in (
-    select sc.label_id
-    from {{ source('raw', 'label_config') }} as sc
+    select lc.label_id
+    from {{ ref('dim_label_config') }} as lc
 )
