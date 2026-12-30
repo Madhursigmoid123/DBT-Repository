@@ -17,8 +17,6 @@ sources:
           - name: policy_version
             description: the approved policy version number (PP-002 = 2)
           - name: policy_name
-          - name: tree_hash
-            description: hash of the policy tree; pins exactly what was approved
           - name: policy_sql
             description: >
               the label's compiled Snowflake SQL, with {source}, {run_date} and {run_id}

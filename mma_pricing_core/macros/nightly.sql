@@ -88,7 +88,7 @@
     decision model marks them UNALLOCATED. -#}
 {% macro nightly_decided_rows(src, alloc, run_date) %}
     {%- set cols = [
-        'account_id', 'policy_version', 'policy_name', 'tree_hash', 'action_key',
+        'account_id', 'policy_version', 'policy_name', 'action_key',
         'action_kind', 'node_path', 'decision', 'requested_delta_bps',
         'applied_delta_bps', 'rate_after_bps', 'capped', 'at_target',
         'annual_interest_delta'] -%}
@@ -115,7 +115,6 @@
             cast(null as {{ dbt.type_string() }}) as account_id,
             cast(null as {{ dbt.type_int() }}) as policy_version,
             cast(null as {{ dbt.type_string() }}) as policy_name,
-            cast(null as {{ dbt.type_string() }}) as tree_hash,
             cast(null as {{ dbt.type_string() }}) as action_key,
             cast(null as {{ dbt.type_string() }}) as action_kind,
             cast(null as {{ dbt.type_string() }}) as node_path,

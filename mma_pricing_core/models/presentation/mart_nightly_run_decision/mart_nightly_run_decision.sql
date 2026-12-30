@@ -42,7 +42,7 @@
     'last_actioned_date', 'source_file', 'loaded_at'
 ] -%}
 {%- set decision_cols = [
-    'policy_version', 'policy_name', 'tree_hash', 'action_key', 'action_kind', 'node_path',
+    'policy_version', 'policy_name', 'action_key', 'action_kind', 'node_path',
     'decision', 'requested_delta_bps', 'applied_delta_bps', 'rate_after_bps', 'capped',
     'at_target', 'annual_interest_delta'
 ] -%}
@@ -70,7 +70,6 @@ new_rows as (
         {% for c in input_cols %}s.{{ c }},
         {% endfor %}d.policy_version,
         d.policy_name,
-        d.tree_hash,
         d.action_key,
         d.action_kind,
         d.node_path,
