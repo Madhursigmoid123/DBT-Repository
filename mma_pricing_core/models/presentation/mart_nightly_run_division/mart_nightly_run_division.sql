@@ -15,7 +15,7 @@
 ) }}
 
 {%- set cols = [
-    'run_id', 'label', 'snapshot_date', 'policy_version', 'policy_name', 'tree_hash',
+    'run_id', 'label', 'snapshot_date', 'policy_version', 'policy_name',
     'households', 'evaluated', 'actioned', 'unmatched', 'capped', 'at_target',
     'avg_delta_bps', 'balance_exposed', 'balance_actioned', 'interest_expense_delta',
     'run_at', 'by_action'
@@ -35,7 +35,6 @@ totals as (
         max(file_date)                                                       as snapshot_date,
         max(policy_version)                                                  as policy_version,
         max(policy_name)                                                     as policy_name,
-        max(tree_hash)                                                       as tree_hash,
         count(distinct household_id)                                         as households,
         count(*)                                                             as evaluated,
         sum(case when applied_delta_bps <> 0 then 1 else 0 end)              as actioned,

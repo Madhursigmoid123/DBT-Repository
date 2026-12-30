@@ -33,7 +33,7 @@
 {#- a change in any of these creates a new version -#}
 {%- set tracked_cols = ['policy_version', 'policy_sql'] -%}
 {#- kept with the version, but a change in these alone does not create a new one -#}
-{%- set other_cols = ['tree_hash', 'policy_name', 'approved_by', 'approved_at'] -%}
+{%- set other_cols = ['policy_name', 'approved_by', 'approved_at'] -%}
 {%- set now_utc = "convert_timezone('UTC', current_timestamp())::timestamp_ntz" -%}
 
 {{ nightly_check_allocation_file() }}
@@ -43,7 +43,6 @@ with file_rows as (
         trim(label) as label,
         policy_version,
         policy_name,
-        tree_hash,
         policy_sql,
         approved_by,
         approved_at
