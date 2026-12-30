@@ -1,5 +1,5 @@
 {#- Stop the label history (dim_label_config) before it changes anything if PG_LABEL_CONFIG
-    is unusable. The other rules (total 100, priorities) are in tests/label_config_is_valid.sql. -#}
+    is unusable. The other rule (total 100) is in tests/label_config_is_valid.sql. -#}
 {% macro label_config_check() %}
     {%- if nightly_checks_apply() -%}
         {%- set r = run_query(
