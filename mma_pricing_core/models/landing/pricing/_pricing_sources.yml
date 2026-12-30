@@ -24,7 +24,7 @@ sources:
           Label setup used by dim_household_labels and the label tests.
           Every upload is kept. Each one is the full list, one row per label, and only the latest
           (newest loaded_at) is used: macros/latest_load.sql. Its label_percentage values
-          (e.g. 80 = 80%) must add up to 100 and its labels and priorities must be unique
+          (e.g. 80 = 80%) must add up to 100 and its labels must be unique
           (tests/label_config_is_valid.sql).
           Each run splits its new households by these percentages; earlier households keep their label.
         columns:
@@ -35,9 +35,6 @@ sources:
             description: Display name (e.g. Label 1).
             tests: [not_null]
           - name: label_percentage
-            tests: [not_null]
-          - name: priority
-            description: Who gets a leftover household when the decimals are equal (1 = first).
             tests: [not_null]
           - name: approved_by
             description: Email of the person who approved the values. Empty for the starting values.

@@ -21,7 +21,8 @@
   Steps:
     share = label_percentage x new households
     Whole households only: every share is rounded down, then the households left over
-    go one each to the largest decimals, ties to the lowest PG_LABEL_CONFIG.priority.
+    go one each to the largest decimals. Between equal decimals the pick is random,
+    fresh on every run, so no label is always first and it evens out over time.
     Counts always add up to the number of new households.
   Which household gets which label is random.
   Every account in a household inherits the household's label
@@ -79,7 +80,6 @@ with day_input as (
     quotas as (
         select
             c.label_id,
-            c.priority,
             t.new_households,
             round(
                 t.new_households * c.label_percentage
@@ -90,29 +90,40 @@ with day_input as (
         cross join totals as t
     ),
 
-    -- whole households: round down, then leftovers to the largest decimals
-    counts as (
+    -- who is first in line for a leftover household: the largest decimals,
+    -- and a random pick between equal ones
+    ranked as (
         select
             label_id,
-            priority,
-            floor(quota)
-            + case
-                when
-                    row_number() over (
-                        order by quota - floor(quota) desc, priority, label_id
-                    ) <= new_households - sum(floor(quota)) over ()
-                    then 1
-                else 0
-            end as households
+            new_households,
+            quota,
+            row_number() over (
+                order by quota - floor(quota) desc, random()
+            ) as leftover_rank
         from quotas
     ),
 
-    -- each label owns a band of ranks, e.g. 4 and 1: ranks 1-4 and rank 5
+    -- whole households: round down, then one leftover each to the first in line
+    counts as (
+        select
+            label_id,
+            leftover_rank,
+            floor(quota)
+            + case
+                when leftover_rank <= new_households - sum(floor(quota)) over ()
+                    then 1
+                else 0
+            end as households
+        from ranked
+    ),
+
+    -- each label owns a band of ranks, e.g. 4 and 1: ranks 1-4 and rank 5.
+    -- The households are in random order, so the order of the bands does not matter.
     bands as (
         select
             label_id,
-            sum(households) over (order by priority, label_id) - households as rank_from,
-            sum(households) over (order by priority, label_id) as rank_to
+            households,
+            sum(households) over (order by leftover_rank) as rank_to
         from counts
     )
 
@@ -126,5 +137,5 @@ select  -- noqa: ST06
 from shuffled as s
 inner join bands as b
     on
-        s.rand_rank > b.rank_from
+        s.rand_rank > b.rank_to - b.households
         and s.rand_rank <= b.rank_to
