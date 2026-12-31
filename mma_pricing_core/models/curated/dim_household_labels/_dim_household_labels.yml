@@ -3,7 +3,7 @@ models:
   - name: dim_household_labels
     description: One row per household with its assigned label.
     columns:
-      - name: household_id
+      - name: hh_id
         tests: [unique, not_null]
       - name: label
         tests: [not_null]

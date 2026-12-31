@@ -6,18 +6,18 @@ sources:
     tables:
       - name: raw_households
         description: >
-          Daily input files (new_input/<date>/<date>.csv), one row per account with the
-          account's household_id, plus load metadata: file_date, source_file, loaded_at.
+          Daily input files (<date>/<date>.csv), one row per account (arrangement_num) with
+          its household (hh_id) and the file's date (cur_as_of_dt). primary_tax_id_num is not
+          loaded. Models read it through stg_raw_households, which gives the columns the
+          names used in the project.
         columns:
-          - name: account_id
+          - name: arrangement_num
             tests: [not_null]
-          - name: household_id
+          - name: hh_id
             tests:
               - not_null:
                   config: {severity: warn}   # accounts without a household cannot be labeled
-          - name: file_date
-            tests: [not_null]
-          - name: loaded_at
+          - name: cur_as_of_dt
             tests: [not_null]
       - name: pg_label_config
         description: >
@@ -40,6 +40,10 @@ sources:
             description: Email of the person who approved the values. Empty for the starting values.
           - name: approved_at
             description: When they were approved.
+          - name: created_at
+            description: When the label was created in the app.
+          - name: updated_at
+            description: When the label was last changed in the app.
           - name: loaded_at
             description: When the file was uploaded, filled in by Snowflake; the same for all its rows.
             tests: [not_null]

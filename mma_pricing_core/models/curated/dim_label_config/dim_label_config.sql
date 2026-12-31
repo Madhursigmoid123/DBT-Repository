@@ -35,7 +35,7 @@
 {#- a change in any of these creates a new version -#}
 {%- set tracked_cols = ['lable_name', 'label_percentage'] -%}
 {#- kept with the version, but a change in these alone does not create a new one -#}
-{%- set other_cols = ['approved_by', 'approved_at', 'updated_at'] -%}
+{%- set other_cols = ['approved_by', 'approved_at', 'created_at', 'updated_at'] -%}
 {%- set now_utc = "convert_timezone('UTC', current_timestamp())::timestamp_ntz" -%}
 
 {{ label_config_check() }}
@@ -47,6 +47,7 @@ with config_rows as (
         label_percentage,
         approved_by,
         approved_at,
+        created_at,
         updated_at
     from {{ latest_load(source('raw', 'pg_label_config')) }}
 ),

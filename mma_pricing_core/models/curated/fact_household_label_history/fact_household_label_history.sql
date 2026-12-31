@@ -9,13 +9,14 @@
 
 {#-
   Every raw_households row + its HOUSEHOLD's label AT LOAD TIME + is_active.
-  - All accounts in a household carry the same label (joined on household_id).
+  - All accounts in a household carry the same label (joined on hh_id).
   - Accounts with a blank household_id (null or '') do NOT flow into this table.
     When a later file gives them a household, they flow in with that household's label.
   - Takes ONE day: raw rows whose file_date is var run_date, or yesterday (IST)
     when no run_date is passed -- the same day dim_household_labels labels.
-    Of that day, only rows loaded since this table last saw that day (by loaded_at),
-    so a re-run adds nothing and a reload of the day is picked up.
+    Of that day, only rows newer than what this table has for that day (by loaded_at),
+    so a re-run adds nothing. The new files have no load time: loaded_at is the file's
+    date (see stg_raw_households), so a reload of the same day is not picked up.
   - is_active = TRUE for the latest load of each (file_date, account_id);
     older loads of the same date + account are switched to FALSE.
   - merge_update_columns: existing rows can only have is_active changed,
@@ -41,7 +42,7 @@
 
 with new_raw as (
     select r.*
-    from {{ source('raw', 'raw_households') }} r
+    from {{ ref('stg_raw_households') }} r
     where r.file_date = {{ file_date_sql }}                -- one day only
       and nullif(trim(r.household_id), '') is not null   -- blank household: wait for a later file
     {% if is_incremental() %}
@@ -66,7 +67,7 @@ new_rows as (
         ) = 1 as is_active
     from new_raw n
     left join {{ ref('dim_household_labels') }} s
-           on s.household_id = trim(n.household_id)
+           on s.hh_id = trim(n.household_id)
 )
 
 {% if is_incremental() %}

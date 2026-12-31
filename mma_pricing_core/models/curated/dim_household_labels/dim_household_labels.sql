@@ -43,7 +43,7 @@
 
 with day_input as (
     select distinct trim(household_id) as household_id
-    from {{ source('raw', 'raw_households') }}
+    from {{ ref('stg_raw_households') }}
     where
         file_date = {{ file_date_sql }}
         -- blank household: not labeled
@@ -58,7 +58,7 @@ with day_input as (
         where not exists (
             select 1
             from {{ this }} as t
-            where t.household_id = d.household_id
+            where t.hh_id = d.household_id
         )
         {% endif %}
     ),
@@ -128,7 +128,7 @@ with day_input as (
     )
 
 select  -- noqa: ST06
-    s.household_id,
+    s.household_id as hh_id,
     b.label_id as label,
     current_timestamp() as created_at,
     'NIGHTLY_DELTA' as created_by,
@@ -139,3 +139,4 @@ inner join bands as b
     on
         s.rand_rank > b.rank_to - b.households
         and s.rand_rank <= b.rank_to
+ 
